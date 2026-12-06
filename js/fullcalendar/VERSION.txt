@@ -1,0 +1,1 @@
+FullCalendar 7.1.5 (npm fullcalendar@7.1.5): all/global.js, themes/classic, locales/es — minificado con terser. MIT.

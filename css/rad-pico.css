@@ -1,0 +1,493 @@
+/*
+ * Tema "picocss" para RAD — adaptación mínima sobre Pico CSS 2.1.1.
+ *
+ * Criterio: Pico manda. No se redefinen sus variables (colores, tipografía, tamaños, espaciados, radios, sombras):
+ * todo lo visual sale de Pico tal como viene. Este fichero solo hace tres cosas:
+ *   A. Maquetación que Pico no trae: cabecera, menú lateral y rejilla copiados de picocss.com/docs.
+ *   B. Hacer que el HTML que genera el núcleo de RAD (que el tema no puede cambiar) use componentes de Pico:
+ *      botones (button / .secondary / .outline), grupo (role=group), tabla .striped, tarjeta (article).
+ *      Para eso se repiten aquí las declaraciones de esos componentes, con las mismas variables de Pico.
+ *   C. Evitar que Pico deforme lo que RAD maqueta con tablas o con campos en línea.
+ *
+ * Personalizar una instalación: style.<_DEF_appname>.css / style.<_DEF_appinstance>.css en esta carpeta, usando
+ * las variables de Pico (https://picocss.com/docs/css-variables).
+ */
+
+/* A. MAQUETACIÓN (calcada de picocss.com/docs) ============================================================= */
+:root { --rad-top: 4.5rem; }
+/* Colores y fondo: los de Pico, como picocss.com. Solo la cabecera es translúcida (a partir de lg), como en su documentación. */
+html { --rad-header-background: rgba(255, 255, 255, .8); }
+html[data-theme=dark] { --rad-header-background: rgba(19, 23, 31, .85); }
+@media (prefers-color-scheme: dark) { html:not([data-theme]) { --rad-header-background: rgba(19, 23, 31, .85); } }
+/* Letra raíz fija a 16px (Pico la sube hasta 20px en pantallas grandes, y todo —campos, botones, tablas— crece con ella).
+ * picocss.com ya fija así su menú lateral. Para recuperar la escala de Pico: html:root { --pico-font-size: revert-layer } no
+ * sirve; basta con no cargar esta regla (style.<app>.css: html:root { --pico-font-size: 125% } a partir del ancho que se quiera). */
+html:root { --pico-font-size: 100%; }
+
+.rad-sr { position: absolute !important; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.rad-skip { position: absolute; left: -9999px; z-index: 100; }
+.rad-skip:focus { left: var(--pico-spacing); top: var(--pico-spacing); }
+body.rad-pico { min-height: 100vh; display: flex; flex-direction: column; }
+body.rad-pico > main { flex: 1 0 auto; }
+
+/* Cabecera: logo a la izquierda, nav a la derecha; fija y translúcida a partir de lg, como en la documentación. */
+.rad-topbar { padding: .5rem 0; border-bottom: var(--pico-border-width) solid var(--pico-muted-border-color); background-color: var(--pico-background-color); }
+.rad-topbar > :is(.container, .container-fluid) { display: flex; justify-content: space-between; align-items: center; gap: var(--pico-spacing); }
+.rad-brand { display: inline-flex; align-items: center; gap: .5rem; text-decoration: none; }
+.rad-brand strong { font-size: 1.125rem; }
+.rad-logo { height: 2.25rem; width: auto; }
+.rad-topbar nav summary { white-space: nowrap; }
+.rad-topbar nav img { height: 1rem; width: auto; vertical-align: middle; } /* banderas del selector de idioma */
+.rad-topbar nav li:has(img) { white-space: nowrap; }
+.rad-topbar #navbartitle:empty { display: none; }
+@media (min-width: 1024px) {
+	.rad-topbar { position: sticky; top: 0; z-index: 10; background-color: var(--rad-header-background);
+		-webkit-backdrop-filter: saturate(180%) blur(20px); backdrop-filter: saturate(180%) blur(20px); }
+	.rad-menu-toggle-li { display: none !important; }
+}
+@media (max-width: 767.98px) { .rad-topbar .rad-username { display: none; } }
+@media (max-width: 575.98px) { .rad-brand strong { display: none; } }
+
+/* Logos claro/oscuro (files/<BD>/logo_black.* y logo_white.*). */
+.rad-logo-dark { display: none; }
+[data-theme=dark] .rad-logo-light { display: none; }
+[data-theme=dark] .rad-logo-dark { display: inline; }
+@media (prefers-color-scheme: dark) {
+	:root:not([data-theme]) .rad-logo-light { display: none; }
+	:root:not([data-theme]) .rad-logo-dark { display: inline; }
+}
+
+/* Selector de usuario: desplegable sin bordes ni fondo hasta que se usa (header .dropdown de picocss.com). */
+.rad-topbar details.dropdown { display: inline-block; margin: calc(var(--pico-nav-element-spacing-vertical) * -1) calc(var(--pico-nav-element-spacing-horizontal) * -1); }
+.rad-topbar details.dropdown:not(:focus-within) summary,
+.rad-topbar details.dropdown summary:not(:hover, :focus, :focus-visible) { border-color: transparent; background-color: transparent; }
+.rad-topbar details.dropdown summary:is(:hover, :focus, :focus-visible) { color: var(--pico-secondary-hover); }
+.rad-topbar details.dropdown summary:focus { border: var(--pico-border-width) solid var(--pico-dropdown-border-color); box-shadow: none; }
+.rad-topbar details.dropdown summary:focus-visible { box-shadow: 0 0 0 var(--pico-outline-width) var(--pico-primary-focus); }
+.rad-topbar details.dropdown summary::after { transform: rotate(0) translateX(.2rem) translateY(.0625rem); }
+.rad-usericon { margin-left: .4em; }
+
+/* Contenido: rejilla menú + documento a partir de lg. */
+.rad-main { padding-top: var(--pico-block-spacing-vertical); }
+.rad-content { min-width: 0; }
+@media (min-width: 1024px) {
+	.rad-main { display: grid; grid-template-columns: 11rem minmax(0, 1fr); column-gap: 3rem; row-gap: 3rem; }
+	body.rad-nosidebar .rad-main { display: block; }
+}
+@media (min-width: 1280px) { .rad-main { grid-template-columns: 10.5rem minmax(0, 1fr); } }
+@media (min-width: 1536px) { .rad-main { grid-template-columns: 10rem minmax(0, 1fr); } }
+.rad-footer { border-top: var(--pico-border-width) solid var(--pico-muted-border-color); padding-block: var(--pico-spacing); text-align: center; color: var(--pico-muted-color); }
+
+/* Menú lateral (main > aside de picocss.com/docs): letra fija de 16px, línea a la izquierda, entrada actual en color primario. */
+#rad-sidebar { --pico-font-size: 16px; font-size: 16px; }
+#rad-sidebar > header { display: none; }
+#rad-sidebar > nav { margin-top: calc(var(--pico-block-spacing-vertical) * .5); }
+#rad-sidebar details { margin-bottom: calc(var(--pico-spacing) * .5); padding: 0; border: 0; }
+#rad-sidebar details:last-of-type { margin-bottom: 0; }
+#rad-sidebar summary { font-weight: 600; line-height: var(--pico-line-height); }
+#rad-sidebar details[open] > summary { margin-bottom: calc(var(--pico-spacing) * .5); }
+#rad-sidebar details[open] > summary:not([role]):not(:focus) { color: inherit; }
+#rad-sidebar details ul { border-left: var(--pico-border-width) solid var(--pico-muted-border-color); }
+#rad-sidebar details ul:first-of-type { margin: 0; padding: 0; }
+#rad-sidebar details ul ul { margin-left: calc(var(--pico-nav-element-spacing-horizontal) * 1.5); padding: 0; }
+#rad-sidebar li { margin: 0; padding: calc(var(--pico-nav-element-spacing-vertical) * .25) 0; list-style: none; }
+#rad-sidebar details li a { display: block; margin: 0 0 0 calc(var(--pico-border-width) * -1); padding: 0 0 0 calc(var(--pico-nav-element-spacing-horizontal) * 1.5);
+	border-left: var(--pico-border-width) solid transparent; border-radius: 0; font-weight: 400; text-decoration: none; }
+#rad-sidebar details li a:hover { border-color: var(--pico-secondary-underline); }
+#rad-sidebar details li a[aria-current] { border-color: var(--pico-primary); color: var(--pico-primary-hover); font-weight: 600; }
+#rad-sidebar ul.rad-navlinks { margin: 0 0 calc(var(--pico-spacing) * .5); padding: 0; }
+#rad-sidebar ul.rad-navlinks a { display: block; margin: 0; padding: 0; font-weight: 600; text-decoration: none; }
+#rad-sidebar ul.rad-navlinks a:not([aria-current]) { color: inherit; }
+#rad-sidebar ul.rad-navlinks a[aria-current] { color: var(--pico-primary-hover); }
+#rad-sidebar .menuicon { width: 1.25em; height: 1.25em; vertical-align: middle; }
+#rad-sidebar i.fa { width: 1.25em; text-align: center; }
+#rad-sidebar .rad-sidebox { margin-top: var(--pico-spacing); }
+@media (min-width: 1024px) {
+	#rad-sidebar nav.is-sticky-above-lg { position: sticky; top: calc(var(--rad-top) + var(--pico-block-spacing-vertical) * .5);
+		max-height: var(--max-height, calc(100vh - var(--rad-top) - var(--pico-block-spacing-vertical))); overflow: auto; }
+	#rad-sidebar summary:not(:focus-visible)::after { display: none; }
+}
+/* Móvil: el menú ocupa toda la pantalla y entra desde la izquierda (botón ☰). */
+@media (max-width: 1023.98px) {
+	#rad-sidebar { position: fixed; inset: 0; z-index: 40; display: grid; grid-template-rows: auto 1fr; padding: var(--pico-spacing);
+		overflow: auto; background-color: var(--pico-background-color); transform: translateX(calc(-100% - var(--pico-spacing)));
+		transition: transform var(--pico-transition); }
+	#rad-sidebar.is-open-on-mobile { transform: translateX(0); }
+	#rad-sidebar > header { display: flex; justify-content: space-between; align-items: center; margin-bottom: var(--pico-spacing); }
+	#rad-sidebar > header h2 { margin: 0; font-size: 1.25rem; }
+	#rad-sidebar > header a { opacity: .5; text-decoration: none; }
+	#rad-sidebar > header a:hover { opacity: 1; }
+	html.rad-menu-open { overflow: hidden; }
+}
+@media (prefers-reduced-motion: reduce) { #rad-sidebar { transition: none; } }
+
+/* B. HTML DE RAD → COMPONENTES DE PICO ======================================================================= */
+
+/* B1. Botones de acción del módulo (table.menu: Listar, Buscar, Nuevo…) → button.secondary.outline;
+ *     la acción activa (td.menuon) → button (primario). Mismas declaraciones que [role=button] en Pico. */
+table.menu, table.menu > tbody { display: block; width: auto; }
+table.menu > * > tr { display: flex; flex-wrap: wrap; align-items: center; gap: calc(var(--pico-spacing) * .375); margin-bottom: var(--pico-spacing); }
+table.menu > * > tr > td { display: block; padding: 0; border: 0; background: transparent; }
+table.menu td:is(.menuon, .menuoff) > a, table.menu > * > tr > td > a.menuoff, table.menu td.menuon > .icon-btn {
+	--pico-background-color: transparent; --pico-border-color: var(--pico-secondary); --pico-color: var(--pico-secondary);
+	display: inline-block; padding: .25rem .625rem;
+	border: var(--pico-border-width) solid var(--pico-border-color); border-radius: var(--pico-border-radius);
+	background-color: var(--pico-background-color); color: var(--pico-color); font-weight: var(--pico-font-weight); font-size: .875rem;
+	line-height: var(--pico-line-height); text-align: center; text-decoration: none; white-space: nowrap; cursor: pointer;
+	transition: background-color var(--pico-transition), border-color var(--pico-transition), color var(--pico-transition), box-shadow var(--pico-transition); }
+table.menu td:is(.menuon, .menuoff) > a:is(:hover, :focus), table.menu > * > tr > td > a.menuoff:is(:hover, :focus) {
+	--pico-border-color: var(--pico-secondary-hover); --pico-color: var(--pico-secondary-hover); }
+table.menu td:is(.menuon, .menuoff) > a:focus-visible { box-shadow: 0 0 0 var(--pico-outline-width) var(--pico-secondary-focus); }
+table.menu td.menuon > a, table.menu td.menuon > .icon-btn {
+	--pico-background-color: var(--pico-primary-background); --pico-border-color: var(--pico-primary-border); --pico-color: var(--pico-primary-inverse); cursor: default; }
+table.menu td.menuon > a:is(:hover, :focus) { --pico-background-color: var(--pico-primary-hover-background); --pico-border-color: var(--pico-primary-hover-border); --pico-color: var(--pico-primary-inverse); }
+table.menu .icon-btn > div { display: inline; }
+table.menu .icon-btn i.fa { margin-right: .35em; opacity: .8; }
+/* Buscador del listado (caja + "buscar todo" + filtros) con la misma altura compacta que los botones. */
+table.menu :is(input:not([type=checkbox], [type=radio], [type=hidden]), select) {
+	height: auto; padding: .25rem .625rem; font-size: .875rem; }
+table.menu > * > tr select:not([multiple], [size]) { padding-inline-end: 2rem; background-position: center right .5rem; }
+table.menu label, table.menu > * > tr > td { font-size: .875rem; }
+table.menu form { display: flex; flex-wrap: wrap; align-items: center; gap: calc(var(--pico-spacing) * .5); margin: 0; }
+table.menu :is(input, select, button) { margin-bottom: 0 !important; width: auto; }
+table.menu > * > tr > td { max-width: 100%; min-width: 0; }
+table.menu nobr { display: inline-flex; flex-wrap: wrap; align-items: center; gap: .25rem; max-width: 100%; white-space: normal; }
+table.menu :is(input, select) { max-width: 100%; min-width: 0; }
+.menucursor, .menupage { display: none; }
+
+/* B2. Solapas (table.submenu) → grupo de botones de Pico (role=group): activa = primario, resto = secundario. */
+table.submenu, table.submenu > tbody { display: block; width: auto; }
+table.submenu > * > tr { display: inline-flex; width: 100%; margin-bottom: var(--pico-spacing); border-radius: var(--pico-border-radius); vertical-align: middle; }
+table.submenu > * > tr > td { display: block; flex: 1 1 auto; padding: 0; border: 0; background: transparent; }
+table.submenu td.submenuoff > a, table.submenu td.submenuon {
+	--pico-background-color: var(--pico-secondary-background); --pico-border-color: var(--pico-secondary-border); --pico-color: var(--pico-secondary-inverse);
+	display: block; padding: var(--pico-form-element-spacing-vertical) var(--pico-form-element-spacing-horizontal);
+	border: var(--pico-border-width) solid var(--pico-border-color); border-radius: 0; background-color: var(--pico-background-color);
+	color: var(--pico-color); font-weight: var(--pico-font-weight); font-size: 1rem; line-height: var(--pico-line-height);
+	text-align: center; text-decoration: none; white-space: nowrap; transition: background-color var(--pico-transition), border-color var(--pico-transition); }
+table.submenu td.submenuoff > a:is(:hover, :focus) { --pico-background-color: var(--pico-secondary-hover-background); --pico-border-color: var(--pico-secondary-hover-border); }
+table.submenu td.submenuon { --pico-background-color: var(--pico-primary-background); --pico-border-color: var(--pico-primary-border); --pico-color: var(--pico-primary-inverse); }
+table.submenu > * > tr > td:first-child, table.submenu > * > tr > td:first-child > a { border-top-left-radius: var(--pico-border-radius); border-bottom-left-radius: var(--pico-border-radius); }
+table.submenu > * > tr > td:last-child, table.submenu > * > tr > td:last-child > a { border-top-right-radius: var(--pico-border-radius); border-bottom-right-radius: var(--pico-border-radius); }
+table.submenu td font { font-size: inherit !important; color: inherit !important; }
+
+/* B3. Listados (table.browse) → tabla de Pico con filas alternas (.striped). Fichas (table.detail) → tabla de Pico. */
+table.browse tr.row2 > td, table.browse td.row2 { background-color: var(--pico-table-row-stripped-background-color); }
+table.browse tr.row3 > td, .row3 { background-color: var(--pico-primary-focus); }
+table.browse th { vertical-align: bottom; }
+table.browse td { vertical-align: top; }
+table.detail { table-layout: fixed; } /* respeta los width=30%/70% que pone RAD; los campos anchos (size=60) encogen en lugar de ensanchar la ficha */
+table.detail td { vertical-align: middle; overflow-wrap: anywhere; }
+/* RAD pone enlaces de solo espacios (&nbsp;) junto al título y en las cabeceras: sin subrayado no se ven como "_". */
+:is(h1, h2, h3).title a, table.browse th a { text-decoration: none; }
+/* Enlaces de desarrollo invisibles que RAD pone a los lados del título (solo administradores): estrechos para no desplazarlo. */
+:is(h1, h2, h3).title > a[target=_blank] { display: inline-block; width: .3em; height: 1em; overflow: hidden; vertical-align: top; }
+table.detail td.detailtit { width: 30%; }
+/* Búsqueda e informe (columna de operador; en el informe, además Muestra/Suma): el campo se lleva el ancho, no a partes iguales. */
+table.detail:has(select[name^="operator"]) { table-layout: auto; }
+table.detail:has(select[name^="operator"]) td.detailtit { width: 20%; min-width: 9rem; }
+table.detail td:has(> select[name^="operator"]) { width: 1%; white-space: nowrap; }
+table.detail:has(input[name^="browsefield"]) > * > tr > td:nth-of-type(-n+2) { width: 1%; white-space: nowrap; text-align: center; }
+/* Opciones de radio de RAD (todas en un <nobr>): pueden pasar a otra línea; cada etiqueta se queda entera */
+table.detail nobr:has(> input[type="radio"]) { white-space: normal; }
+table.detail nobr:has(> input[type="radio"]) > label { white-space: nowrap; margin-inline-end: .5rem; }
+/* Fichas en tarjeta, iconos de menú, portlet/panel → article de Pico */
+div.row1, div.row2, DIV.menuicon, .portlet, .panel {
+	display: inline-block; vertical-align: top; margin: 0 var(--pico-spacing) var(--pico-spacing) 0; padding: var(--pico-block-spacing-vertical) var(--pico-block-spacing-horizontal);
+	border-radius: var(--pico-border-radius); background: var(--pico-card-background-color); box-shadow: var(--pico-card-box-shadow); }
+.portlet, .panel { display: block; margin-right: 0; }
+.portlet-title, .panel-heading { margin: calc(var(--pico-block-spacing-vertical) * -1) calc(var(--pico-block-spacing-horizontal) * -1) var(--pico-block-spacing-vertical);
+	padding: calc(var(--pico-block-spacing-vertical) * .66) var(--pico-block-spacing-horizontal);
+	border-bottom: var(--pico-border-width) solid var(--pico-card-border-color); background: var(--pico-card-sectioning-background-color);
+	border-radius: var(--pico-border-radius) var(--pico-border-radius) 0 0; } /* = article > header */
+.menuicon .fa { font-size: 3rem; }
+
+/* Fichas en el móvil: etiqueta encima del campo, como los formularios de Pico. */
+@media (max-width: 575.98px) {
+	table.detail, table.detail > tbody, table.detail > * > tr, table.detail > * > tr > td { display: block; width: 100% !important; }
+	table.detail td.detailtit { padding-bottom: 0; border-bottom: 0; }
+	:where(.rad-content, body.popup) td.detail nobr { flex-wrap: wrap; }
+}
+
+/* B4. Botones de los formularios de RAD. "?"/"0" de los campos de búsqueda y "!"/"0" de las fechas → .secondary.outline.
+ *     Guardar → botón primario de Pico; Limpiar y el resto de #IDR_submitF → .secondary. */
+:where(.rad-content, body.popup) :is(button:is([name^="B_"], [name^="CL_"]), input:is(.todaycalendar, .clearcalendar), td.detail input[type=button]) {
+	--pico-background-color: transparent; --pico-color: var(--pico-secondary); --pico-border-color: var(--pico-secondary); }
+:where(.rad-content, body.popup) :is(button:is([name^="B_"], [name^="CL_"]), input:is(.todaycalendar, .clearcalendar), td.detail input[type=button]):is(:hover, :focus) {
+	--pico-background-color: transparent; --pico-color: var(--pico-secondary-hover); --pico-border-color: var(--pico-secondary-hover); }
+#IDR_submitF :is(input, button):not(:first-child) {
+	--pico-background-color: var(--pico-secondary-background); --pico-border-color: var(--pico-secondary-border); --pico-color: var(--pico-secondary-inverse); }
+#IDR_submitF :is(input, button):not(:first-child):is(:hover, :focus) {
+	--pico-background-color: var(--pico-secondary-hover-background); --pico-border-color: var(--pico-secondary-hover-border); }
+#IDR_submitF > td { text-align: center; border-bottom: 0; }
+#IDR_submitF :is(input, button) { margin-inline: calc(var(--pico-spacing) * .25); }
+
+/* B5. Clases de Bootstrap 3 / AdminLTE que pintan el núcleo y algunos módulos → equivalentes de Pico. */
+.btn-default, .btn-secondary { --pico-background-color: var(--pico-secondary-background); --pico-border-color: var(--pico-secondary-border); --pico-color: var(--pico-secondary-inverse); }
+.btn-danger { --pico-background-color: var(--pico-del-color); --pico-border-color: var(--pico-del-color); }
+.btn-success { --pico-background-color: var(--pico-ins-color); --pico-border-color: var(--pico-ins-color); }
+.font-green { color: var(--pico-ins-color); }
+.alert { margin-bottom: var(--pico-spacing); padding: var(--pico-block-spacing-vertical) var(--pico-block-spacing-horizontal);
+	border-radius: var(--pico-border-radius); background: var(--pico-card-background-color); box-shadow: var(--pico-card-box-shadow); }
+.alert-danger { color: var(--pico-del-color); } .alert-success { color: var(--pico-ins-color); }
+.label, .badge { font-size: .875em; color: var(--pico-muted-color); }
+.table-striped > tbody > tr:nth-child(odd) > td { background-color: var(--pico-table-row-stripped-background-color); }
+.table-responsive, .table-scrollable { overflow-x: auto; } /* = .overflow-auto de Pico */
+
+/* B6. Densidad. Pico escala la letra raíz con la pantalla (16px → 20px a 1280px+). picocss.com fija su menú lateral a 16px;
+ *     aquí, además, los listados y los botones de acción de RAD van a .875rem para que una tabla de 6-8 columnas quepa
+ *     en el contenedor. Para volver al tamaño de Pico: table.browse, table.menu, table.submenu { font-size: 1rem }. */
+table.browse, table.minibrowse { font-size: .875rem; }
+/* Formularios compactos (fichas, búsquedas, ventanas emergentes): campos de 38px como Bootstrap en vez de los 50-62px de Pico. */
+:is(.rad-content, body.popup) { --pico-form-element-spacing-vertical: .375rem; --pico-form-element-spacing-horizontal: .625rem; }
+:is(.rad-content, body.popup) :is(input:not([type=checkbox], [type=radio], [type=range], [type=file]), select, textarea, button, [role=button], [type=submit], [type=button], [type=reset]) { font-size: .875rem; }
+:is(.rad-content, body.popup) :is(input[type=checkbox], input[type=radio]) { width: 1.125em; height: 1.125em; }
+:is(.rad-content, body.popup) select:not([multiple], [size]) { padding-inline-end: 1.75rem; background-position: center right .5rem; }
+table.detail { font-size: .875rem; }
+table.detail > * > tr > td { padding: .375rem .5rem; }
+table.detail td.detailtit { color: var(--pico-muted-color); font-weight: 500; }
+#IDR_submitF > td { padding-top: var(--pico-spacing); }
+table.browse > * > tr > :is(td, th), table.minibrowse > * > tr > :is(td, th) { padding-inline: calc(var(--pico-spacing) * .5); }
+table.submenu td.submenuoff > a, table.submenu td.submenuon { font-size: .875rem; padding: .25rem .625rem; }
+
+/* B7. Enlaces. RAD convierte en enlace cada celda de un listado y los valores relacionados de una ficha; subrayados y en azul
+ *     cargan mucho. Dentro del contenido los enlaces van sin subrayar (se subrayan al pasar el ratón); en las tablas toman el
+ *     color del texto y se resalta la fila entera. */
+:where(.rad-content, body.popup) a, :where(.rad-content, body.popup) a:is(.secondary, .contrast) { --pico-text-decoration: none; } /* Pico lo pone en el propio a */
+:where(.rad-content, body.popup) a:not([role=button]):is(:hover, :focus-visible) { --pico-text-decoration: underline; }
+:where(.rad-content, body.popup) :is(table.browse, table.minibrowse, table.table) > * > tr > td a:not([role=button], .btn) { color: inherit; }
+:where(.rad-content, body.popup) :is(table.browse, table.minibrowse, table.table) > * > tr > td a:not([role=button], .btn):hover { color: var(--pico-primary-hover); --pico-text-decoration: none; }
+:where(.rad-content, body.popup) :is(table.browse, table.minibrowse, table.table) > tbody > tr:not(.browse):hover > td { background-color: var(--pico-primary-focus); }
+:where(.rad-content, body.popup) :is(table.browse, table.minibrowse, table.table) > * > tr > th a { color: inherit; font-weight: 600; }
+/* Valor relacionado en una ficha (abre la ficha enlazada): color principal y un icono de "abrir". */
+:where(.rad-content, body.popup) table.detail td.detail a[href^="javascript:RAD_OpenW"]::after {
+	content: "\f08e"; font-family: FontAwesome; font-size: .75em; margin-left: .4em; opacity: .6; display: inline-block; }
+/* Etiqueta editable de la ficha ("Confirmado:" con lápiz): como texto. */
+:where(.rad-content, body.popup) table.detail td.detailtit a { color: inherit; }
+:where(.rad-content, body.popup) table.detail td.detailtit a .fa { color: var(--pico-muted-color); }
+/* "Nuevo" de los sub-listados y otros .btn de RAD → botón pequeño .outline. */
+:where(.rad-content, body.popup) a.btn { display: inline-block; padding: .125rem .5rem;
+	border: var(--pico-border-width) solid var(--pico-secondary-border); border-radius: var(--pico-border-radius); color: var(--pico-secondary); font-size: .875rem; white-space: nowrap; --pico-text-decoration: none; }
+:where(.rad-content, body.popup) a.btn.green { border-color: var(--pico-primary-border); color: var(--pico-primary); }
+:where(.rad-content, body.popup) a.btn:hover { border-color: var(--pico-primary-hover-border); color: var(--pico-primary-hover); }
+
+/* B8. Solapas → acordeón (rad-pico.js). Cada solapa es una fila con un <details> de Pico; sus filas se ocultan al cerrarlo. */
+table.submenu.rad-laps-done { display: none; }
+table.detail > * > tr.rad-lap-head > td { padding: calc(var(--pico-spacing) * 1.5) 0 calc(var(--pico-spacing) * .5); border-bottom: var(--pico-border-width) solid var(--pico-muted-border-color);
+	background-color: transparent; }
+table.detail > * > tr.rad-lap-head:first-child > td { padding-top: 0; }
+table.detail tr.rad-lap-head details { margin: 0; --pico-accordion-open-summary-color: var(--pico-h3-color, var(--pico-color)); }
+table.detail tr.rad-lap-head summary { margin: 0 !important; font-weight: 600; font-size: 1.125rem; line-height: var(--pico-line-height); color: var(--pico-h3-color, var(--pico-color)); }
+table.detail tr.rad-lap-head summary::after { margin-top: .2em; }
+table.detail tr.rad-lap-row.subbrowse > td { padding-top: calc(var(--pico-spacing) * .5); }
+table.detail tr.rad-lap-row table.subbrowsenew td.subbrowsetitle > b { display: none; } /* el título ya está en el acordeón */
+table.subbrowsenew { margin-bottom: calc(var(--pico-spacing) * .5); }
+
+/* C. QUE PICO NO DEFORME LO QUE RAD MAQUETA ================================================================== */
+
+/* C1. RAD maqueta con tablas: solo las tablas de datos (browse, detail, minibrowse, Bootstrap .table) llevan el estilo
+ *     de tabla de Pico. Las demás vuelven a ser contenedores neutros. :where() = especificidad cero. */
+:where(.rad-content, body.popup) :where(table:not(.browse, .detail, .minibrowse, .table, .striped)) { width: auto; margin-bottom: 0; }
+:where(.rad-content, body.popup) :where(table:not(.browse, .detail, .minibrowse, .table, .striped)) > * > tr > td,
+:where(.rad-content, body.popup) :where(table:not(.browse, .detail, .minibrowse, .table, .striped)) > * > tr > th { /* tr+td (0,0,2) gana a td de Pico (0,0,1) */
+	padding: 0 calc(var(--pico-spacing) * .25); border-bottom: 0; background-color: transparent; color: inherit; vertical-align: top; }
+:where(.rad-content, body.popup) :where(table[width="100%"], table[width="99%"], table[width="98%"], table[width="95%"]) { width: 100%; }
+
+/* C2. Campos en línea: RAD pone texto + botones + lupa, o tres desplegables de fecha + botones, en la misma celda.
+ *     Pico los pone al 100 % de ancho: aquí recuperan su ancho natural (size/cols) y quedan en línea.
+ *     Altura, relleno, bordes, colores y tipografía siguen siendo los de Pico. */
+:where(.rad-content, body.popup) :is(input:not([type=checkbox], [type=radio], [type=range], [type=hidden]), select, textarea, button) {
+	width: auto; max-width: 100%; display: inline-block; vertical-align: middle; }
+:where(.rad-content, body.popup) td.detail :is(input:not([type=checkbox], [type=radio], [type=range], [type=hidden]), select, textarea, button) { margin-bottom: calc(var(--pico-spacing) * .25); }
+:where(.rad-content, body.popup) td.detail textarea { width: 100%; }
+/* <nobr> de RAD (campo + ?/0 + lupa): sigue en una línea, pero el campo encoge en vez de desbordar la ficha. */
+:where(.rad-content, body.popup) td.detail nobr { display: inline-flex; align-items: center; max-width: 100%; }
+/* Unidos como el role="group" de Pico: sin hueco, un solo borde entre piezas y esquinas redondeadas solo en los extremos. */
+:where(.rad-content, body.popup) td.detail nobr > :is(input:not([type=hidden], [type=checkbox], [type=radio]), select, button) { margin: 0 !important; border-radius: 0; }
+:where(.rad-content, body.popup) td.detail nobr > :is(input:not([type=hidden], [type=checkbox], [type=radio]), select, button):not(:is(input:not([type=hidden]), select, button) ~ *) {
+	border-top-left-radius: var(--pico-border-radius); border-bottom-left-radius: var(--pico-border-radius); }
+:where(.rad-content, body.popup) td.detail nobr > :is(input:not([type=hidden], [type=checkbox], [type=radio]), select, button):not(:has(~ :is(input:not([type=hidden]), select, button))),
+:where(.rad-content, body.popup) td.detail nobr > :is(input:not([type=hidden], [type=checkbox], [type=radio]), select, button):has(+ img) {
+	border-top-right-radius: var(--pico-border-radius); border-bottom-right-radius: var(--pico-border-radius); }
+:where(.rad-content, body.popup) td.detail nobr > img + :is(button, input) { border-top-left-radius: var(--pico-border-radius); border-bottom-left-radius: var(--pico-border-radius); }
+:where(.rad-content, body.popup) td.detail nobr > :is(input, select, button) + :is(input:not([type=hidden]), select, button) { margin-left: calc(var(--pico-border-width) * -1) !important; }
+:where(.rad-content, body.popup) td.detail nobr > :is(input, select, button):focus { position: relative; z-index: 1; }
+:where(.rad-content, body.popup) td.detail nobr > button:is([name^="B_"], [name^="CL_"]) { padding-inline: .5rem; }
+:where(.rad-content, body.popup) td.detail nobr > button { align-self: stretch; }
+:where(.rad-content, body.popup) td.detail nobr > :is(input:not([type=checkbox], [type=radio], [type=button]), select) { flex: 0 1 auto; min-width: 3rem; }
+:where(.rad-content, body.popup) td.detail nobr > select { flex-shrink: 0; }
+:where(.rad-content, body.popup) td.detail nobr > input[type=button] { padding-inline: .5rem; }
+/* Fecha/hora de RAD (día, mes, año, calendario, !/0, hora, minutos, !/0 en un solo <nobr>): piezas sueltas con hueco, no unidas. */
+:where(.rad-content, body.popup) td.detail nobr:has(> select.selectday) { flex-wrap: wrap; gap: .25rem; }
+:where(.rad-content, body.popup) td.detail nobr:has(> select.selectday) > * { margin-left: 0 !important; border-radius: var(--pico-border-radius) !important; }
+:where(.rad-content, body.popup) td.detail nobr > input.inputyear { width: 4.25rem; min-width: 0; }
+:where(.rad-content, body.popup) td.detail nobr > input[size="2"] { width: 3rem; min-width: 0; text-align: center; }
+:where(.rad-content, body.popup) td.detail img.iconcalendar { display: none; }
+:where(.rad-content, body.popup) td.detail a:has(> img.iconcalendar) { display: inline-flex; align-items: center; justify-content: center; width: 2rem; color: var(--pico-muted-color); }
+:where(.rad-content, body.popup) td.detail a:has(> img.iconcalendar)::before { content: "\f073"; font-family: FontAwesome; }
+:where(.rad-content, body.popup) select:is([multiple], [size]) { height: auto; }
+:where(.rad-content, body.popup) :where(label) { display: inline-block; margin-right: var(--pico-spacing); }
+:where(.rad-content, body.popup) :where(img) { max-width: none; }
+:where(.rad-content, body.popup) :where(form) { margin-bottom: 0; }
+img[src*="lupa.gif"], img[src*="calendar"] { cursor: pointer; vertical-align: middle; margin-inline: .25rem; }
+
+/* C3. CKEditor 3: Pico estiliza [role=group] (su barra de herramientas) y las tablas/controles internos. */
+:where(.rad-content, body.popup) .cke_skin_kama { display: block; max-width: 100%; }
+:where(.rad-content, body.popup) table.cke_editor { width: 100% !important; table-layout: fixed; }
+:where(.rad-content, body.popup) [class*="cke_"]:is([role=group], [role=search]) { display: block; width: auto; margin: 0; border-radius: 0; box-shadow: none; vertical-align: baseline; }
+:where(.rad-content, body.popup) [class*="cke_"]:is([role=group], [role=search]) > * { border-radius: 0; box-shadow: none; margin: 0; }
+:where(.rad-content, body.popup) .cke_skin_kama :is(td, th) { padding: 0; vertical-align: baseline; border: 0; background: transparent; }
+:where(.rad-content, body.popup) .cke_skin_kama :is(input, select, textarea, button) { width: auto; height: auto; min-height: 0; margin: 0; padding: 0; font-size: inherit; }
+
+/* C4. Utilidades del núcleo y rejilla de Bootstrap 3 (estructura, sin estilo propio). */
+.row { display: flex; flex-wrap: wrap; margin-inline: calc(var(--pico-spacing) * -.5); }
+.row > [class*="col-"] { padding-inline: calc(var(--pico-spacing) * .5); }
+[class*="col-xs-"], [class*="col-sm-"], [class*="col-md-"], [class*="col-lg-"] { flex: 0 0 100%; max-width: 100%; min-width: 0; }
+.col-xs-1 { flex-basis: 8.333%; max-width: 8.333%; } .col-xs-2 { flex-basis: 16.667%; max-width: 16.667%; } .col-xs-3 { flex-basis: 25%; max-width: 25%; }
+.col-xs-4 { flex-basis: 33.333%; max-width: 33.333%; } .col-xs-5 { flex-basis: 41.667%; max-width: 41.667%; } .col-xs-6 { flex-basis: 50%; max-width: 50%; }
+.col-xs-7 { flex-basis: 58.333%; max-width: 58.333%; } .col-xs-8 { flex-basis: 66.667%; max-width: 66.667%; } .col-xs-9 { flex-basis: 75%; max-width: 75%; }
+.col-xs-10 { flex-basis: 83.333%; max-width: 83.333%; } .col-xs-11 { flex-basis: 91.667%; max-width: 91.667%; } .col-xs-12 { flex-basis: 100%; max-width: 100%; }
+@media (min-width: 768px) {
+	.col-sm-1 { flex-basis: 8.333%; max-width: 8.333%; } .col-sm-2 { flex-basis: 16.667%; max-width: 16.667%; } .col-sm-3 { flex-basis: 25%; max-width: 25%; }
+	.col-sm-4 { flex-basis: 33.333%; max-width: 33.333%; } .col-sm-5 { flex-basis: 41.667%; max-width: 41.667%; } .col-sm-6 { flex-basis: 50%; max-width: 50%; }
+	.col-sm-7 { flex-basis: 58.333%; max-width: 58.333%; } .col-sm-8 { flex-basis: 66.667%; max-width: 66.667%; } .col-sm-9 { flex-basis: 75%; max-width: 75%; }
+	.col-sm-10 { flex-basis: 83.333%; max-width: 83.333%; } .col-sm-11 { flex-basis: 91.667%; max-width: 91.667%; } .col-sm-12 { flex-basis: 100%; max-width: 100%; }
+}
+@media (min-width: 992px) {
+	.col-md-1 { flex-basis: 8.333%; max-width: 8.333%; } .col-md-2 { flex-basis: 16.667%; max-width: 16.667%; } .col-md-3 { flex-basis: 25%; max-width: 25%; }
+	.col-md-4 { flex-basis: 33.333%; max-width: 33.333%; } .col-md-5 { flex-basis: 41.667%; max-width: 41.667%; } .col-md-6 { flex-basis: 50%; max-width: 50%; }
+	.col-md-7 { flex-basis: 58.333%; max-width: 58.333%; } .col-md-8 { flex-basis: 66.667%; max-width: 66.667%; } .col-md-9 { flex-basis: 75%; max-width: 75%; }
+	.col-md-10 { flex-basis: 83.333%; max-width: 83.333%; } .col-md-11 { flex-basis: 91.667%; max-width: 91.667%; } .col-md-12 { flex-basis: 100%; max-width: 100%; }
+}
+@media (min-width: 1200px) {
+	.col-lg-1 { flex-basis: 8.333%; max-width: 8.333%; } .col-lg-2 { flex-basis: 16.667%; max-width: 16.667%; } .col-lg-3 { flex-basis: 25%; max-width: 25%; }
+	.col-lg-4 { flex-basis: 33.333%; max-width: 33.333%; } .col-lg-5 { flex-basis: 41.667%; max-width: 41.667%; } .col-lg-6 { flex-basis: 50%; max-width: 50%; }
+	.col-lg-7 { flex-basis: 58.333%; max-width: 58.333%; } .col-lg-8 { flex-basis: 66.667%; max-width: 66.667%; } .col-lg-9 { flex-basis: 75%; max-width: 75%; }
+	.col-lg-10 { flex-basis: 83.333%; max-width: 83.333%; } .col-lg-11 { flex-basis: 91.667%; max-width: 91.667%; } .col-lg-12 { flex-basis: 100%; max-width: 100%; }
+}
+.pull-right { float: right; } .pull-left { float: left; }
+.clearfix::after, .clear { content: ""; display: table; clear: both; }
+.text-right, .RADclassnum { text-align: right !important; } .text-left { text-align: left !important; } .text-center { text-align: center !important; }
+.sr-only { position: absolute !important; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.hidden, .display-hide, .visible-ie8, .visible-ie9 { display: none !important; }
+@media (max-width: 767.98px) { .hidden-xs { display: none !important; } }
+.form-group .form-control, .input-block, .btn-block { width: 100% !important; display: block; }
+#RAD_status:empty { display: none; }
+#RAD_status { color: var(--pico-del-color); }
+.genfieldlayer { position: fixed !important; }
+.transparente { background-color: transparent; color: transparent; }
+td.subbrowse, tr.subbrowse { border: 0 !important; background: transparent !important; }
+
+/* C4b. Ventana emergente de RAD (RAD_OpenW → #RAD_L con un iframe). El núcleo le da tamaño y posición en píxeles calculados con
+ *      el tamaño de la pantalla (sin unidades, que en modo estándar se ignoran) y apaga la página con opacity .2. Aquí pasa a ser un
+ *      <dialog> de Pico: fijo, centrado, siempre dentro de la ventana, con fondo velado y botón de cerrar visible. */
+#RAD_L { position: fixed !important; inset: 0 !important; z-index: 1000; width: min(calc(100vw - 2rem), 64rem) !important; height: calc(100vh - 2rem) !important;
+	height: calc(100dvh - 2rem) !important; margin: auto !important; padding: 0 !important; overflow: hidden; display: none;
+	border: 0 !important; border-radius: var(--pico-border-radius); background: var(--pico-background-color) !important;
+	box-shadow: var(--pico-card-box-shadow), 0 0 0 100vmax var(--pico-modal-overlay-background-color, rgba(0, 0, 0, .6)); }
+#RAD_L[style*="block"] { display: flex !important; flex-direction: column; }
+#RAD_L > div:first-child { flex: 0 0 auto; display: flex; justify-content: flex-end; align-items: center; padding: .375rem .5rem;
+	border-bottom: var(--pico-border-width) solid var(--pico-muted-border-color); background: var(--pico-card-sectioning-background-color); }
+#RAD_L > div:first-child a { display: inline-flex; align-items: center; gap: .375rem; padding: .25rem .625rem; border-radius: var(--pico-border-radius);
+	font-size: .875rem; color: var(--pico-secondary); text-decoration: none; }
+#RAD_L > div:first-child a:hover { color: var(--pico-contrast); background: var(--pico-secondary-focus); }
+#RAD_L > div:first-child a img { display: none; }
+#RAD_L > div:first-child a::before { content: "\f00d"; font-family: FontAwesome; font-size: 1rem; }
+#RAD_L > iframe { flex: 1 1 auto; display: block; width: 100% !important; height: auto !important; min-height: 0; border: 0; }
+#RAD_X { opacity: 1 !important; background-image: none !important; }
+html:has(#RAD_L[style*="block"]) { overflow: hidden; }
+@media (max-width: 575.98px) { #RAD_L { width: 100vw !important; height: 100vh !important; height: 100dvh !important; border-radius: 0; } }
+
+/* C4c. Calendario (modules/CALENDARIO/CALENDARIO_fullcalendar.php del tema → FullCalendar 7, tema "classic").
+ *      Su paleta se toma de las variables de Pico, así sigue al esquema claro/oscuro sin cargar palette.css. */
+:root, [data-color-scheme] {
+	--fc-classic-button: var(--pico-secondary-background); --fc-classic-button-border: var(--pico-secondary-border);
+	--fc-classic-button-strong: var(--pico-primary-background); --fc-classic-button-strong-border: var(--pico-primary-border);
+	--fc-classic-button-outline: var(--pico-primary-focus); --fc-classic-button-foreground: var(--pico-secondary-inverse);
+	--fc-classic-primary: var(--pico-primary-background); --fc-classic-primary-foreground: var(--pico-primary-inverse);
+	--fc-classic-event: var(--pico-primary-background); --fc-classic-event-contrast: var(--pico-primary-inverse);
+	--fc-classic-background-event: var(--pico-ins-color); --fc-classic-background-event-opacity: 15%; --fc-classic-background-event-foreground-opacity: 50%;
+	--fc-classic-highlight: var(--pico-primary-focus); --fc-classic-today: var(--pico-mark-background-color); --fc-classic-now: var(--pico-del-color);
+	--fc-classic-small-dot-width: 8px; --fc-classic-large-dot-width: 10px;
+	--fc-classic-background: var(--pico-background-color); --fc-classic-faint: var(--pico-table-row-stripped-background-color);
+	--fc-classic-muted: var(--pico-secondary-focus); --fc-classic-strong: var(--pico-muted-border-color);
+	--fc-classic-foreground: var(--pico-color); --fc-classic-faint-foreground: var(--pico-muted-color); --fc-classic-muted-foreground: var(--pico-muted-color);
+	--fc-classic-border: var(--pico-muted-border-color); --fc-classic-strong-border: var(--pico-form-element-border-color); }
+.rad-calendar { --fc-classic-today: color-mix(in srgb, var(--pico-mark-background-color) 25%, transparent); }
+.rad-calendar { margin-bottom: var(--pico-spacing); font-size: .875rem; }
+/* Pico da estilo de botón/enlace a todo [role=button]/[role=link] (el "+3 más", los números de día): se anula con la misma
+ * especificidad que Pico (0,1,0) y antes que las hojas de FullCalendar, que van en el cuerpo y mandan sobre esta. */
+:where(.rad-calendar *)[role=button]:where(:not(button)), :where(.rad-calendar *)[role=link] {
+	width: auto; margin: 0; padding: 0; border: 0; border-radius: 0; background: none; box-shadow: none; color: inherit;
+	font-size: inherit; font-weight: inherit; line-height: inherit; text-align: inherit; --pico-text-decoration: none; }
+:where(.rad-calendar) button { width: auto; margin: 0; font-size: .875rem; }
+:where(.rad-calendar) table { margin: 0; }
+:where(.rad-calendar) :is(th, td) { padding: 0; border-bottom: 0; background: transparent; }
+.rad-calendar a { --pico-text-decoration: none; }
+.rad-calendar-legend { display: flex; flex-wrap: wrap; gap: .25rem 1rem; margin-bottom: .75rem; font-size: .8125rem; color: var(--pico-muted-color); }
+.rad-calendar-legend i { display: inline-block; width: .75rem; height: .75rem; margin-right: .375rem; border-radius: 3px; vertical-align: -1px; }
+@media print { .rad-calendar-legend { color: #000; } }
+
+/* C4d. Portada: una tarjeta (article de Pico) por grupo del menú, con su icono, el número de módulos y los enlaces. */
+.rad-home > hgroup { margin-bottom: var(--pico-spacing); }
+.rad-home-grid { display: grid; align-items: start; grid-template-columns: repeat(auto-fill, minmax(15rem, 1fr)); gap: var(--pico-spacing); margin-bottom: var(--pico-block-spacing-vertical); }
+.rad-home-card { display: flex; flex-direction: column; margin: 0; padding: 0; overflow: hidden; }
+.rad-home-card > header { display: flex; align-items: center; gap: .75rem; margin: 0; padding: .875rem 1rem; }
+.rad-home-card > header h3 { flex: 1; margin: 0; font-size: 1.0625rem; line-height: 1.3; }
+.rad-home-card > header h3 a { color: inherit; --pico-text-decoration: none; }
+.rad-home-icon { display: inline-flex; align-items: center; justify-content: center; flex: 0 0 2.5rem; width: 2.5rem; height: 2.5rem;
+	border-radius: var(--pico-border-radius); background: var(--pico-primary-focus); color: var(--pico-primary); font-size: 1.125rem; }
+.rad-home-icon img { max-width: 1.5rem; max-height: 1.5rem; }
+.rad-home-count { min-width: 1.75rem; padding: .125rem .5rem; border-radius: 1rem; background: var(--pico-secondary-focus);
+	color: var(--pico-muted-color); font-size: .8125rem; font-weight: 600; text-align: center; }
+.rad-home-card > ul { margin: 0; padding: .5rem 0; list-style: none; font-size: .9375rem; }
+.rad-home-card > ul li { margin: 0; padding: 0; list-style: none; }
+.rad-home-card > ul a { display: block; padding: .375rem 1rem; color: var(--pico-color); --pico-text-decoration: none; }
+.rad-home-card > ul a:hover { background: var(--pico-primary-focus); color: var(--pico-primary-hover); }
+
+/* Bloques de RAD. Centro (themecenterbox → OpenTable($id)): <article> con el título como cabecera. Pie: contenedor tras el pie. */
+.rad-block > center:first-child { margin: calc(var(--pico-block-spacing-vertical) * -1) calc(var(--pico-block-spacing-horizontal) * -1) var(--pico-block-spacing-vertical);
+	padding: calc(var(--pico-block-spacing-vertical) * .66) var(--pico-block-spacing-horizontal); border-bottom: var(--pico-border-width) solid var(--pico-card-border-color);
+	border-top-left-radius: var(--pico-border-radius); border-top-right-radius: var(--pico-border-radius); background-color: var(--pico-card-sectioning-background-color); text-align: left; font-size: 1.0625rem; }
+.rad-block > center:first-child + br { display: none; }
+.rad-block > :last-child { margin-bottom: 0; }
+.rad-block a[href*="V_mod=bloques"], .rad-blocks-foot a[href*="V_mod=bloques"] { font-size: .8125rem; }
+.rad-block img[src$="edit.gif"], .rad-blocks-foot img[src$="edit.gif"] { display: none; }
+.rad-blocks-foot:not(:has(*)) { display: none; }
+.rad-blocks-foot { padding-block: var(--pico-block-spacing-vertical); }
+@media print { .rad-blocks-foot { display: none !important; } }
+
+/* Menú de usuario: modo claro/oscuro/automático (el elegido, marcado). */
+.rad-topbar details.dropdown li:has(> hr) { padding-block: 0; }
+.rad-topbar details.dropdown li > hr { margin: .25rem 0; }
+.rad-topbar a.rad-scheme { display: flex; align-items: center; justify-content: flex-end; gap: .5rem; direction: ltr; }
+.rad-topbar a.rad-scheme i { width: 1.25em; text-align: center; }
+.rad-topbar a.rad-scheme[aria-current] { font-weight: 600; color: var(--pico-primary); }
+
+/* C5. Logo blanco en esquema claro (opción _DEF_PICO_LOGO_INVERT / $RAD_picologoinvert). */
+[data-theme=light] .rad-logo-invert { filter: invert(1); }
+@media (prefers-color-scheme: light) { :root:not([data-theme]) .rad-logo-invert { filter: invert(1); } }
+
+/* C6. Ventanas emergentes, listados incrustados e impresión. */
+body.popup { padding: var(--pico-spacing); }
+html.rad-in-modal body.popup { padding: .75rem 1rem; }
+body.rad-embedded > .rad-content { padding: calc(var(--pico-spacing) * .25); }
+html.rad-in-modal body.rad-embedded > .rad-content { padding: .75rem 1rem; }
+@media print {
+	body.rad-pico { display: block; }
+	.rad-topbar, #rad-sidebar, .rad-skip, .rad-footer, .rad-backdrop, .rad-menu-toggle, table.menu, table.submenu, .no-print, .noprint, #IDR_submitF { display: none !important; }
+	a[href]::after { content: none !important; }
+	/* Sin menú lateral, el contenido ocupa toda la hoja (antes se quedaba en la columna estrecha de la rejilla). */
+	.rad-main, main.container, main.container-fluid { display: block !important; max-width: none !important; width: auto !important; padding: 0 !important; margin: 0 !important; }
+	.rad-content { width: auto !important; max-width: none !important; }
+	.overflow-auto { overflow: visible !important; }
+	table.browse, table.detail { font-size: .8125rem; }
+	thead { display: table-header-group; }
+	tr { break-inside: avoid; }
+	/* Ficha: todas las solapas desplegadas al imprimir, sin las flechas del acordeón. */
+	table.detail tr.rad-lap-row[hidden] { display: table-row !important; }
+	table.detail tr.rad-lap-head summary::after { display: none !important; }
+	.rad-home-card > ul a:hover { background: none; }
+	/* Botones que no sirven en papel: "Nuevo" de los sub-listados y la botonera del calendario (se deja el título del mes). */
+	td.subbrowsenew a, .rad-calendar button, .rad-calendar [role="toolbar"] [role="group"] { display: none !important; }
+}
