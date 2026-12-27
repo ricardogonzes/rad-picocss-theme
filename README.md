@@ -8,6 +8,7 @@ componentes. La maquetación es la de la documentación de picocss.com: cabecera
 - Ventanas emergentes como diálogos de Pico, y las solapas de RAD pasan a ser un acordeón.
 - Portada con una tarjeta por grupo del menú, impresión limpia y PWA (el manifiesto se genera solo).
 - Calendario con FullCalendar 7, si la instalación tiene el módulo `CALENDARIO`.
+- Pantallas de acceso con el aspecto de Pico, incluida la del doble factor (2FA por email) de RAD 3.
 
 Convive con los demás temas (`adminlte242`, `default`…) y no modifica la base de datos ni el núcleo de RAD. Funciona con PHP
 5.3–8.4, en UTF-8 o en ISO-8859-1.
@@ -45,6 +46,9 @@ ese fichero; las más útiles:
 | `home` | `0` para quitar las tarjetas de la portada |
 | `pwa_short_name`, `pwa_shortcuts` | Nombre corto de la PWA y accesos directos |
 
+**Iconos del menú:** con `menu_icons` a `1` se muestra el icono de cada módulo: el nombre de Font Awesome 4.7 del campo
+`ico_font_awesome` de Administración → Módulos (p. ej. `users`), o `files/<BD>/<tema>/icons/<nombre>.png`.
+
 **Colores:** en `colors.css` están todas las variables de color de Pico, comentadas. Descomenta las que quieras cambiar.
 
 **CSS propio:** `style.<BD>.css` en la carpeta del tema.
@@ -53,6 +57,13 @@ Al actualizar el tema, no sobrescribas tu `config.php` ni tu `colors.css`:
 ```
 rsync -a --exclude=.git --exclude=/config.php --exclude=/colors.css rad-picocss-theme/ /ruta/a/rad/themes/picocss/
 ```
+
+## Doble factor (2FA)
+
+RAD 3 pide un código enviado por email a los usuarios con `usuarios.dobleaut=1`, y para ello incluye `login2FA.php` del tema.
+El del tema sigue el flujo de RAD: el usuario pide el código, lo escribe y el navegador queda recordado durante
+`$RAD_caducidad2FA` segundos (15 minutos si no se define). Hace falta que RAD pueda enviar correo (`_DEF_SMTP*`) y que el
+usuario tenga email.
 
 ## Limitaciones
 
