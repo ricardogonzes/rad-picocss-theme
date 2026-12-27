@@ -255,12 +255,11 @@
 		window.addEventListener("afterprint", function () { if (!on) return; on = false; if (prev) h.setAttribute("data-theme", prev); else h.removeAttribute("data-theme"); });
 	}
 	function schemes() {
-		var links = document.querySelectorAll("a[data-rad-scheme]");
-		if (!links.length) return;
+		var sel = document.querySelectorAll("select.rad-scheme-select");
+		if (!sel.length) return;
 		var metas = document.querySelectorAll("meta[name=theme-color]");
-		for (var i = 0; i < links.length; i++) links[i].addEventListener("click", function (e) {
-			e.preventDefault();
-			var v = this.getAttribute("data-rad-scheme"), html = document.documentElement;
+		function apply(v) {
+			var html = document.documentElement;
 			document.cookie = "picoRAD_scheme=" + v + "; path=/; max-age=31536000; SameSite=Lax";
 			if (v === "auto") html.removeAttribute("data-theme"); else html.setAttribute("data-theme", v);
 			var cs = document.querySelector("meta[name=color-scheme]");
@@ -271,9 +270,9 @@
 				if (v === "auto") { var md = metas[m].getAttribute("data-media"); if (md) metas[m].setAttribute("media", md); else metas[m].removeAttribute("media"); }
 				else metas[m].setAttribute("media", (v === "dark") === dark ? "all" : "not all");
 			}
-			for (var j = 0; j < links.length; j++) { if (links[j] === this) links[j].setAttribute("aria-current", "true"); else links[j].removeAttribute("aria-current"); }
-			var d = this.closest && this.closest("details"); if (d) d.removeAttribute("open");
-		});
+			for (var k = 0; k < sel.length; k++) sel[k].value = v;
+		}
+		for (var i = 0; i < sel.length; i++) sel[i].addEventListener("change", function () { apply(this.value); });
 	}
 
 	function init() { wrapTables(); laps(); sidebar(); dropdowns(); schemes(); printLight(); modal(); watchTables(); }

@@ -286,23 +286,23 @@ function picoRAD_homeblocks() {
 function picoRAD_homecards($grupos, $iconos) {
 	if (!is_array($grupos) || count($grupos)==0) return "";
 	asort($grupos);
-	$cards = ""; $nm = 0; $ng = 0;
+	$cards = "";
+	$conicono = (picoRAD_cfg('menu_icons', '')!="" && picoRAD_cfg('menu_icons', '')!="0");
 	foreach ($grupos as $g=>$orden) {
 		$leaves = picoRAD_homeleaves($g, 0);
 		$n = count($leaves);
 		if ($n==0) continue;
-		$ng++; $nm += $n;
-		$ico = (isset($iconos[$g]) && trim($iconos[$g])!="") ? $iconos[$g] : "<i class='fa fa-folder-open-o' aria-hidden='true'></i>";
+		// Icono del grupo solo si 'menu_icons' está activo y el grupo tiene uno (como en el menú lateral): sin icono, sin hueco.
+		$ico = ($conicono && isset($iconos[$g]) && trim($iconos[$g])!="") ? "<span class='rad-home-icon'>".$iconos[$g]."</span>" : "";
 		$lis = "";
 		foreach ($leaves as $l) $lis .= "      <li><a href='".$l[1]."'>".$l[0]."</a></li>\n";
 		$cards .= "  <article class='rad-home-card'>\n"
-			."    <header><span class='rad-home-icon'>".$ico."</span><h3>".($n==1 ? "<a href='".$leaves[0][1]."'>".$g."</a>" : $g)."</h3>"
+			."    <header>".$ico."<h3>".($n==1 ? "<a href='".$leaves[0][1]."'>".$g."</a>" : $g)."</h3>"
 			."<span class='rad-home-count' title='".$n." ".picoRAD_lit($n==1 ? "módulo" : "módulos")."'>".$n."</span></header>\n"
 			."    <ul>\n".$lis."    </ul>\n  </article>\n";
 	}
 	if ($cards=="") return "";
-	return "<section class='rad-home'>\n<hgroup><h2>".picoRAD_t('_PICO_HOME', 'Inicio')."</h2><p>".$nm." ".picoRAD_lit($nm==1 ? "módulo" : "módulos")
-		." en ".$ng." ".($ng==1 ? "grupo" : "grupos")."</p></hgroup>\n<div class='rad-home-grid'>\n".$cards."</div>\n</section>\n";
+	return "<section class='rad-home'>\n<h2>".picoRAD_t('_PICO_HOME', 'Inicio')."</h2>\n<div class='rad-home-grid'>\n".$cards."</div>\n</section>\n";
 }
 
 /* Código ISO del idioma de la sesión, para <html lang>. */
@@ -461,6 +461,45 @@ function picoRAD_lapsmap() {
 	$open = isset($GLOBALS['picoRAD_lapopen']) ? array_search(urlencode($GLOBALS['picoRAD_lapopen']), $laps) : false;
 	foreach ($laps as $j=>$l) $laps[$j] = '"'.preg_replace('/[^A-Za-z0-9%+._*-]/', '', $l).'"';
 	return "\n<script>window.picoRAD_laps={laps:[".implode(",", $laps)."],map:{".implode(",", $map)."},open:".($open===false ? "-1" : (int)$open)."};</script>\n";
+}
+
+/* Juego de caracteres de la página (_CHARSET de RAD; utf-8 por defecto). */
+function picoRAD_charset() {
+	return (defined('_CHARSET') && _CHARSET!="_CHARSET" && _CHARSET!="") ? _CHARSET : "utf-8";
+}
+
+/* Texto escrito en UTF-8 (en el código del tema) convertido al juego de caracteres de la página. */
+function picoRAD_u($s) {
+	if (stripos(picoRAD_charset(), "utf")!==false) return $s;
+	return function_exists('mb_convert_encoding') ? mb_convert_encoding($s, "ISO-8859-1", "UTF-8") : utf8_decode($s);
+}
+
+/*
+ * Página completa de acceso con el aspecto del login (article de Pico centrado, logo o nombre del sitio y un subtítulo).
+ * La usan login2FA.php y las páginas de acceso de RAD que lo comprueban con function_exists('picoRAD_authpage'),
+ * p. ej. el restablecimiento de contraseña. $html es el cuerpo de la tarjeta, ya escapado; $head, HTML extra para <head>.
+ */
+function picoRAD_authpage($subtitle, $html, $head="") {
+	global $RAD_SITENAMELOGIN;
+	$title = ($RAD_SITENAMELOGIN!="") ? $RAD_SITENAMELOGIN : picoRAD_sitename();
+	$logo = picoRAD_logohtml("rad-login-logo", "logo.login");
+	while (ob_get_level()>0) ob_end_clean();
+	echo "<!DOCTYPE html>\n".picoRAD_htmltag();
+	echo "<head>\n<meta charset='".picoRAD_h(picoRAD_charset())."'>\n<title>".picoRAD_sitename()."</title>\n"
+		."<meta name='viewport' content='width=device-width, initial-scale=1'>\n<meta name='robots' content='noindex'>\n"
+		."<meta name='color-scheme' content='".(picoRAD_scheme()=="auto" ? "light dark" : picoRAD_scheme())."'>\n"
+		.(file_exists("favicon.ico") ? "<link rel='icon' href='favicon.ico'>\n" : "")
+		."<link rel='stylesheet' href='".picoRAD_vurl(picoRAD_cssfile())."'>\n"
+		."<link rel='stylesheet' href='".picoRAD_vurl("css/font-awesome.min.css")."'>\n"
+		."<link rel='stylesheet' href='".picoRAD_vurl("css/rad-pico.css")."'>\n"
+		."<style>\nbody.rad-login { min-height: 100vh; display: flex; align-items: center; }\n"
+		.".rad-login main { width: 100%; max-width: 30rem; }\n.rad-login header { text-align: center; }\n"
+		.".rad-login .rad-login-logo { max-height: 4rem; width: auto; margin-bottom: var(--pico-spacing); }\n"
+		.".rad-login hgroup h1 { font-size: clamp(1.375rem, 5vw, 1.75rem); }\n</style>\n".$head."</head>\n";
+	echo "<body class='rad-login'>\n<main class='container'>\n  <article>\n    <header>\n"
+		.($logo!="" ? "      ".$logo."\n" : "")
+		."      <hgroup>\n        <h1>".$title."</h1>\n        <p>".$subtitle."</p>\n      </hgroup>\n    </header>\n"
+		.$html."\n  </article>\n</main>\n</body>\n</html>\n";
 }
 
 /* Nombre del sitio. */

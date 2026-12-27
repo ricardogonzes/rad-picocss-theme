@@ -3,7 +3,7 @@
 Tema para RAD (EDISA) basado en [Pico CSS](https://picocss.com) 2.1.1, **usado tal como viene**: sus colores, tipografía y
 componentes. La maquetación es la de la documentación de picocss.com: cabecera arriba, menú lateral y contenido.
 
-- Modo claro, oscuro o automático, que cada usuario elige en su menú.
+- Modo claro, oscuro o automático, que cada usuario elige con un desplegable en su menú.
 - Adaptado al móvil: menú a pantalla completa y tablas con desplazamiento.
 - Ventanas emergentes como diálogos de Pico, y las solapas de RAD pasan a ser un acordeón.
 - Portada con una tarjeta por grupo del menú, impresión limpia y PWA (el manifiesto se genera solo).
@@ -47,7 +47,8 @@ ese fichero; las más útiles:
 | `pwa_short_name`, `pwa_shortcuts` | Nombre corto de la PWA y accesos directos |
 
 **Iconos del menú:** con `menu_icons` a `1` se muestra el icono de cada módulo: el nombre de Font Awesome 4.7 del campo
-`ico_font_awesome` de Administración → Módulos (p. ej. `users`), o `files/<BD>/<tema>/icons/<nombre>.png`.
+`ico_font_awesome` de Administración → Módulos (p. ej. `users`), o `files/<BD>/<tema>/icons/<nombre>.png`. Un módulo o
+grupo sin icono no deja hueco, ni en el menú ni en las tarjetas de la portada.
 
 **Colores:** en `colors.css` están todas las variables de color de Pico, comentadas. Descomenta las que quieras cambiar.
 

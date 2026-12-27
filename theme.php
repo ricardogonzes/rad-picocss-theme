@@ -129,12 +129,16 @@ function themeheader() {
           <details class="dropdown">
             <summary><span class="rad-username"><?php echo picoRAD_h($user); ?></span><i class="fa fa-user-circle-o rad-usericon" aria-hidden="true"></i></summary>
             <ul dir="rtl">
-<?php	$sch = picoRAD_scheme();
-	foreach (array('light'=>array('fa-sun-o', 'Modo claro'), 'dark'=>array('fa-moon-o', 'Modo oscuro'), 'auto'=>array('fa-adjust', 'Automático')) as $k=>$x)
-		echo "              <li><a href='#' class='rad-scheme' data-rad-scheme='".$k."'".($sch==$k ? " aria-current='true'" : "")."><i class='fa ".$x[0]."' aria-hidden='true'></i> ".picoRAD_lit($x[1])."</a></li>\n"; ?>
+<?php	// Modo de color en una sola fila: un desplegable compacto (Automático / Claro / Oscuro).
+	$sch = picoRAD_scheme();
+	$opts = "";
+	foreach (array('auto'=>'Automático', 'light'=>'Claro', 'dark'=>'Oscuro') as $k=>$x)
+		$opts .= "<option value='".$k."'".($sch==$k ? " selected" : "").">".picoRAD_lit($x)."</option>";
+	echo "              <li class='rad-scheme-li'><label><i class='fa fa-adjust' aria-hidden='true'></i><span>".picoRAD_lit("Tema")."</span>"
+		."<select class='rad-scheme-select' aria-label='".picoRAD_lit("Modo de color")."'>".$opts."</select></label></li>\n"; ?>
               <li><hr></li>
               <li><a href="<?php echo picoRAD_h($linkprofile); ?>"><?php echo picoRAD_t('_DEF_NLSProfile', 'Perfil'); ?></a></li>
-              <li><a href="logout.php"><?php echo picoRAD_t('_LOGOUT', 'Salir'); ?></a></li>
+              <li><a href="index.php?V_dir=coremods&amp;V_mod=usercontrol&amp;V_op=logout"><?php echo picoRAD_t('_LOGOUT', 'Salir'); ?></a></li>
             </ul>
           </details>
         </li>

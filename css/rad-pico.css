@@ -429,7 +429,7 @@ html:has(#RAD_L[style*="block"]) { overflow: hidden; }
 @media print { .rad-calendar-legend { color: #000; } }
 
 /* C4d. Portada: una tarjeta (article de Pico) por grupo del menú, con su icono, el número de módulos y los enlaces. */
-.rad-home > hgroup { margin-bottom: var(--pico-spacing); }
+.rad-home > h2 { margin-bottom: var(--pico-spacing); }
 .rad-home-grid { display: grid; align-items: start; grid-template-columns: repeat(auto-fill, minmax(15rem, 1fr)); gap: var(--pico-spacing); margin-bottom: var(--pico-block-spacing-vertical); }
 .rad-home-card { display: flex; flex-direction: column; margin: 0; padding: 0; overflow: hidden; }
 .rad-home-card > header { display: flex; align-items: center; gap: .75rem; margin: 0; padding: .875rem 1rem; }
@@ -457,12 +457,14 @@ html:has(#RAD_L[style*="block"]) { overflow: hidden; }
 .rad-blocks-foot { padding-block: var(--pico-block-spacing-vertical); }
 @media print { .rad-blocks-foot { display: none !important; } }
 
-/* Menú de usuario: modo claro/oscuro/automático (el elegido, marcado). */
+/* Menú de usuario: modo de color en una fila (icono, "Tema" y un desplegable compacto). */
 .rad-topbar details.dropdown li:has(> hr) { padding-block: 0; }
 .rad-topbar details.dropdown li > hr { margin: .25rem 0; }
-.rad-topbar a.rad-scheme { display: flex; align-items: center; justify-content: flex-end; gap: .5rem; direction: ltr; }
-.rad-topbar a.rad-scheme i { width: 1.25em; text-align: center; }
-.rad-topbar a.rad-scheme[aria-current] { font-weight: 600; color: var(--pico-primary); }
+.rad-topbar li.rad-scheme-li label { display: flex; align-items: center; gap: .5rem; margin: 0; direction: ltr; white-space: nowrap; cursor: default; }
+.rad-topbar li.rad-scheme-li label > i { width: 1.25em; text-align: center; }
+.rad-topbar li.rad-scheme-li label > span { flex: 1; }
+.rad-topbar select.rad-scheme-select { width: auto; height: auto; margin: 0; padding: .125rem 1.75rem .125rem .5rem;
+	font-size: .875rem; background-position: center right .375rem; background-size: .875rem auto; }
 
 /* C5. Logo blanco en esquema claro (opción _DEF_PICO_LOGO_INVERT / $RAD_picologoinvert). */
 [data-theme=light] .rad-logo-invert { filter: invert(1); }
