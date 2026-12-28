@@ -23,8 +23,8 @@ var gDefaultPage = "images/submodal/loading.html";
 var gHideSelects = false;
 var gReturnVal = null;
 var stringSTOP = null;
-var imageMAX = 'images/submodal/maximize.gif';
-var imageRES = 'images/submodal/restore.gif';
+var imageMAX = ''; // Tema picocss: sin imágenes (ver los botones de popupControls)
+var imageRES = '';
 
 var gTabIndexes = new Array();
 // Pre-defined list of tags we want to disable/enable tabbing into
@@ -50,8 +50,9 @@ function initPopUp() {
 			'<div id="popupTitleBar">' +
 				'<div id="popupTitle"></div>' +
 				'<div id="popupControls">' +
-					'<img src="' + imageMAX + '" onclick="maximizePopWin();" id="popMaximize" />&nbsp;' +
-					'<img src="images/submodal/close.gif" onclick="if (window.frames[\'popupFrame\'].closePop()) doThreshold();" id="popCloseBox" />' +
+					// Tema picocss: botones con Font Awesome en vez de maximize.gif/close.gif (RAD 3 ya no trae esas imágenes)
+					'<button type="button" class="rad-pop-btn secondary" onclick="maximizePopWin();" id="popMaximize" title="Maximizar" aria-label="Maximizar"><i class="fa fa-expand" aria-hidden="true"></i></button>' +
+					'<button type="button" class="rad-pop-btn secondary" onclick="if (window.frames[\'popupFrame\'].closePop()) doThreshold();" id="popCloseBox" title="Cerrar" aria-label="Cerrar"><i class="fa fa-times" aria-hidden="true"></i></button>' +
 				'</div>' +
 			'</div>' +
 			'<iframe src="'+ gDefaultPage +'" style="width:100%;height:100%;background-color:transparent;" scrolling="auto" frameborder="0" allowtransparency="true" id="popupFrame" name="popupFrame" width="100%" height="100%"></iframe>' +
@@ -112,7 +113,7 @@ function showPopWin(url, width, height, returnFunc, showCloseBox, maximized) {
 		width = getViewportWidth()-18;
 	}
 	// show or hide the window close widget
-	if (maximized) document.getElementById("popMaximize").src=imageRES;
+	// (tema picocss: el icono de maximizar lo pone showPopWin, al final del fichero)
 	if (showCloseBox == null || showCloseBox == true) {
 		document.getElementById("popCloseBox").style.display = "inline";
 		document.getElementById("popMaximize").style.display = "inline";
@@ -407,11 +408,12 @@ function getScrollLeft() {
 }
 
 /* ===========================================================================================================
- * Tema picocss: lo de arriba es images/submodal/submodal.js sin cambios (mainfile.php carga este fichero en lugar
- * del original cuando existe themes/<tema>/submodal/submodal.css). Lo de abajo solo añade:
+ * Tema picocss: lo de arriba es images/submodal/submodal.js de RAD 2 (mainfile.php carga este fichero en lugar del
+ * original cuando existe themes/<tema>/submodal/submodal.css), con un único cambio: los botones de maximizar y cerrar son
+ * <button> con Font Awesome en vez de maximize.gif/restore.gif/close.gif, que RAD 3 ya no trae. Lo de abajo añade:
  *   - el tamaño pedido (showPopWin(url, ancho, alto)) se guarda como --rad-pop-w/--rad-pop-h y submodal.css lo
  *     limita a la ventana (antes se usaban píxeles fijos y la ventana podía quedar fuera de la pantalla);
- *   - los iconos GIF de maximizar/cerrar pasan a ser <button> con Font Awesome (mismo onclick);
+ *   - si una versión antigua de la página aún pinta los GIF, se cambian por los botones (mismo onclick);
  *   - maximizar alterna una clase en vez de recalcular píxeles.
  * =========================================================================================================== */
 (function () {

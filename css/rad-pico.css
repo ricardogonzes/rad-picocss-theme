@@ -34,7 +34,8 @@ body.rad-pico > main { flex: 1 0 auto; }
 .rad-topbar { padding: .5rem 0; border-bottom: var(--pico-border-width) solid var(--pico-muted-border-color); background-color: var(--pico-background-color); }
 .rad-topbar > :is(.container, .container-fluid) { display: flex; justify-content: space-between; align-items: center; gap: var(--pico-spacing); }
 .rad-brand { display: inline-flex; align-items: center; gap: .5rem; text-decoration: none; }
-.rad-brand strong { font-size: 1.125rem; }
+.rad-brand strong { font-size: 1.125rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.rad-brand { min-width: 0; } .rad-topbar nav { flex-shrink: 0; } /* un nombre largo se corta con … en vez de desbordar */
 .rad-logo { height: 2.25rem; width: auto; }
 .rad-topbar nav summary { white-space: nowrap; }
 .rad-topbar nav img { height: 1rem; width: auto; vertical-align: middle; } /* banderas del selector de idioma */
@@ -46,7 +47,7 @@ body.rad-pico > main { flex: 1 0 auto; }
 	.rad-menu-toggle-li { display: none !important; }
 }
 @media (max-width: 767.98px) { .rad-topbar .rad-username { display: none; } }
-@media (max-width: 575.98px) { .rad-brand strong { display: none; } }
+@media (max-width: 575.98px) { .rad-brand .rad-logo ~ strong { display: none; } } /* con logo y brand_name, en el móvil solo el logo */
 
 /* Logos claro/oscuro (files/<BD>/logo_black.* y logo_white.*). */
 .rad-logo-dark { display: none; }

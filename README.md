@@ -10,8 +10,10 @@ componentes. La maquetación es la de la documentación de picocss.com: cabecera
 - Calendario con FullCalendar 7, si la instalación tiene el módulo `CALENDARIO`.
 - Pantallas de acceso con el aspecto de Pico, incluida la del doble factor (2FA por email) de RAD 3.
 
-Convive con los demás temas (`adminlte242`, `default`…) y no modifica la base de datos ni el núcleo de RAD. Funciona con PHP
-5.3–8.4, en UTF-8 o en ISO-8859-1.
+Convive con los demás temas (`adminlte242`, `default`…) y no modifica la base de datos ni el núcleo de RAD. Funciona con RAD 2
+y RAD 3, con PHP 5.3–8.4, en UTF-8 o en ISO-8859-1.
+
+Versión actual: **1.0.0** (cambios en [CHANGELOG.md](CHANGELOG.md)).
 
 ## Instalación
 
@@ -80,4 +82,9 @@ Incluye estas bibliotecas, cada una con su licencia (detalles en [THIRD-PARTY-NO
 - Pico CSS, FullCalendar y jQuery, con licencia MIT;
 - Font Awesome 4.7, con las fuentes en SIL OFL 1.1 y el CSS en MIT.
 
-Los ficheros `lang-*.php` y `submodal/` vienen de RAD y siguen su licencia.
+Los ficheros `lang-*.php` y `submodal/` vienen de RAD y siguen su licencia. `submodal/submodal.js` lleva un cambio del tema:
+los botones de maximizar y cerrar son de Font Awesome, así que no necesita las imágenes `close.gif`/`maximize.gif`, que RAD 3
+ya no trae.
+
+Pico CSS dejó de mantenerse en 2026 y la 2.1.1 es su última versión; el tema la incluye entera, así que no depende de que siga
+publicada.
